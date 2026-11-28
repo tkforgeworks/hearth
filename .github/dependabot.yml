@@ -1,5 +1,5 @@
-# From tkforgeworks/.github templates/dependabot.yml. Only GitHub Actions for
-# now; add the npm / uv / pub entry when the first tool picks a toolchain.
+# From tkforgeworks/.github templates/dependabot.yml, plus the npm entry for
+# the workspace root (covers every packages/* and tools/* member).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -8,4 +8,12 @@ updates:
       interval: weekly
     groups:
       actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
         patterns: ["*"]

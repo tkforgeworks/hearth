@@ -1,0 +1,21 @@
+# Org standard TypeScript CI (tkforgeworks/.github docs/ci-standards.md).
+# Canonical trigger envelope, minus 'v*/main' in pull_request.branches:
+# hearth has no release branches (see .github/org-standards.yml).
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    uses: tkforgeworks/.github/.github/workflows/ci-typescript.yml@main
