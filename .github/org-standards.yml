@@ -22,3 +22,12 @@ deviations:
       provision for a multi-tool repo yet, so this needs an org-level decision
       (and a per-tool release workflow) before the first tool ships.
     since: 2026-11-03
+  - standard: ci-standards
+    item: "trigger envelope: pull_request.branches omits 'v*/main'"
+    kind: adaptation
+    reason: >
+      Follows from the branching deviation above: there are no vX.Y.Z/main
+      branches to PR into, so ci.yml lists only main. Everything else in the
+      canonical envelope (push to non-main branches, concurrency group) is as
+      documented. TKFW-98.
+    since: 2026-11-28

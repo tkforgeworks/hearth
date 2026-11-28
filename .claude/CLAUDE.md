@@ -9,15 +9,28 @@ code yet.
 
 ## Stack & commands
 
-No toolchain chosen yet. Decide it with the first tool's ticket, then add the
-matching org CI workflow (`ci-typescript.yml` or `ci-python.yml`), the
-Dependabot ecosystem entry, and fill in this table.
+TypeScript on Node 22 (`.nvmrc`), one npm workspace (TKFW-98). Members are
+`packages/*` (shared libraries, e.g. `@hearth/discord-common`) and `tools/*`
+(one folder per tool). Root scripts fan out with `--workspaces --if-present`,
+so a member only defines the scripts it needs. CI is `.github/workflows/ci.yml`
+calling the org `ci-typescript.yml`; it runs lint (non-blocking), typecheck,
+test, `npm audit --omit=dev --audit-level=high` and build.
 
 | Task | Command |
 |---|---|
-| Install | TBD |
-| Lint | TBD |
-| Test | TBD |
+| Install | `npm ci` |
+| Lint | `npm run lint` (ESLint flat config at the root) |
+| Typecheck | `npm run typecheck` |
+| Test | `npm test` (Vitest) |
+| Build | `npm run build` |
+| One member | `npm run <script> -w @hearth/discord-common` |
+
+- Shared devDependencies (TypeScript, ESLint, Vitest, `@types/node`) live in
+  the root `package.json`; members add only their own runtime deps.
+- Members extend `tsconfig.base.json` and import siblings with `.ts`
+  extensions (`rewriteRelativeImportExtensions` rewrites them on build).
+- `verifyDiscordRequest` takes the public key from trusted config only, never
+  from the request (Ed25519 degenerate keys accept forged signatures).
 
 ## Repo & process conventions (org standard)
 
@@ -57,6 +70,9 @@ Dependabot ecosystem entry, and fill in this table.
 
 - Multi-tool repo with per-tool versioning and releases; no repo-wide
   release branch (2026-11-03, TKFW-95).
+- One npm workspace for all tools, using the org `ci-typescript.yml`
+  unchanged: one CI job, one required check. No per-tool CI matrix
+  (2026-11-28, TKFW-98).
 
 ## Current status
 
