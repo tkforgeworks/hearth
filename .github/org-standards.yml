@@ -5,10 +5,9 @@ last_checked:
   org_commit: 1c459d32031ed2220bf6d220733aff823936927d
   date: 2026-11-03
 
-# Not a deviation, a known gap: the main ruleset (id 26504718) has no
-# required_status_checks rule yet because there is no CI to report one.
-# Add it with PUT (docs/branch-protection-ruleset.md, "Updating an existing
-# ruleset") once the first tool's CI has reported on a PR. TKFW-95.
+# The main ruleset (id 26504718) requires the `validate / validate` check
+# (caller job `validate` -> reusable job `validate`, Actions app 15368),
+# added 2026-11-28 after CI first reported on PR #3. TKFW-98.
 
 deviations:
   - standard: branching-and-release

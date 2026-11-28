@@ -46,8 +46,9 @@ test, `npm audit --omit=dev --audit-level=high` and build.
   `feature/TKFW-N-short-topic`, cut from `main` and PR'd into `main`.
 - `main` is protected by the org repository ruleset (id 26504718): PR-only,
   no force-push or deletion, **no bypass actors** (not even admins).
-  Required check: **none yet** — add it with `PUT` once the first tool's CI
-  has reported on a PR (standard:
+  Required check: **`validate / validate`** (strict: the branch must be up to
+  date with `main`). If the CI job is renamed, `PUT` the ruleset with the new
+  name in the same PR, or every PR blocks forever (standard:
   `tkforgeworks/.github/docs/branch-protection-ruleset.md`). Topic branches
   are deleted automatically when their PR merges (repo setting).
 - CI consumes the shared reusable workflows
@@ -77,11 +78,11 @@ test, `npm audit --omit=dev --audit-level=high` and build.
 ## Current status
 
 TKFW-95: repo bootstrapped to org standards (licensing, templates, `main`
-ruleset without a required check). TKFW-96: proposed tooling and stack in
-the README. No tools yet.
+ruleset). TKFW-96: proposed tooling and stack in the README. TKFW-98: npm
+workspace, `@hearth/discord-common` (request signature verification), org
+CI, and the required check on `main`. No tools yet.
 
-All planned work sits under epic TKFW-97 as skeleton tickets labelled
-`needs-spec` (TKFW-98..109; the README lists them). Each gets a full spec
-from the user before work starts — don't build from a ticket that still has
-`needs-spec`. Groundwork first: TKFW-98 (workspace + CI), TKFW-99 (dev app +
-hosting), TKFW-100 (per-tool releases).
+All planned work sits under epic TKFW-97 (TKFW-98..109; the README lists
+them). Tickets still labelled `needs-spec` get a full spec from the user
+before work starts — don't build from one. Groundwork next: TKFW-99 (dev
+app + Workers hosting), TKFW-100 (per-tool releases).
