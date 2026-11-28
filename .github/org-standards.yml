@@ -5,10 +5,9 @@ last_checked:
   org_commit: 1c459d32031ed2220bf6d220733aff823936927d
   date: 2026-11-03
 
-# Not a deviation, a known gap: the main ruleset (id 26504718) has no
-# required_status_checks rule yet because there is no CI to report one.
-# Add it with PUT (docs/branch-protection-ruleset.md, "Updating an existing
-# ruleset") once the first tool's CI has reported on a PR. TKFW-95.
+# The main ruleset (id 26504718) requires the `validate / validate` check
+# (caller job `validate` -> reusable job `validate`, Actions app 15368),
+# added 2026-11-28 after CI first reported on PR #3. TKFW-98.
 
 deviations:
   - standard: branching-and-release
@@ -22,3 +21,12 @@ deviations:
       provision for a multi-tool repo yet, so this needs an org-level decision
       (and a per-tool release workflow) before the first tool ships.
     since: 2026-11-03
+  - standard: ci-standards
+    item: "trigger envelope: pull_request.branches omits 'v*/main'"
+    kind: adaptation
+    reason: >
+      Follows from the branching deviation above: there are no vX.Y.Z/main
+      branches to PR into, so ci.yml lists only main. Everything else in the
+      canonical envelope (push to non-main branches, concurrency group) is as
+      documented. TKFW-98.
+    since: 2026-11-28

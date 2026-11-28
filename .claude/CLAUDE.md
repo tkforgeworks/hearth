@@ -9,15 +9,28 @@ code yet.
 
 ## Stack & commands
 
-No toolchain chosen yet. Decide it with the first tool's ticket, then add the
-matching org CI workflow (`ci-typescript.yml` or `ci-python.yml`), the
-Dependabot ecosystem entry, and fill in this table.
+TypeScript on Node 22 (`.nvmrc`), one npm workspace (TKFW-98). Members are
+`packages/*` (shared libraries, e.g. `@hearth/discord-common`) and `tools/*`
+(one folder per tool). Root scripts fan out with `--workspaces --if-present`,
+so a member only defines the scripts it needs. CI is `.github/workflows/ci.yml`
+calling the org `ci-typescript.yml`; it runs lint (non-blocking), typecheck,
+test, `npm audit --omit=dev --audit-level=high` and build.
 
 | Task | Command |
 |---|---|
-| Install | TBD |
-| Lint | TBD |
-| Test | TBD |
+| Install | `npm ci` |
+| Lint | `npm run lint` (ESLint flat config at the root) |
+| Typecheck | `npm run typecheck` |
+| Test | `npm test` (Vitest) |
+| Build | `npm run build` |
+| One member | `npm run <script> -w @hearth/discord-common` |
+
+- Shared devDependencies (TypeScript, ESLint, Vitest, `@types/node`) live in
+  the root `package.json`; members add only their own runtime deps.
+- Members extend `tsconfig.base.json` and import siblings with `.ts`
+  extensions (`rewriteRelativeImportExtensions` rewrites them on build).
+- `verifyDiscordRequest` takes the public key from trusted config only, never
+  from the request (Ed25519 degenerate keys accept forged signatures).
 
 ## Repo & process conventions (org standard)
 
@@ -33,8 +46,9 @@ Dependabot ecosystem entry, and fill in this table.
   `feature/TKFW-N-short-topic`, cut from `main` and PR'd into `main`.
 - `main` is protected by the org repository ruleset (id 26504718): PR-only,
   no force-push or deletion, **no bypass actors** (not even admins).
-  Required check: **none yet** — add it with `PUT` once the first tool's CI
-  has reported on a PR (standard:
+  Required check: **`validate / validate`** (strict: the branch must be up to
+  date with `main`). If the CI job is renamed, `PUT` the ruleset with the new
+  name in the same PR, or every PR blocks forever (standard:
   `tkforgeworks/.github/docs/branch-protection-ruleset.md`). Topic branches
   are deleted automatically when their PR merges (repo setting).
 - CI consumes the shared reusable workflows
@@ -57,15 +71,18 @@ Dependabot ecosystem entry, and fill in this table.
 
 - Multi-tool repo with per-tool versioning and releases; no repo-wide
   release branch (2026-11-03, TKFW-95).
+- One npm workspace for all tools, using the org `ci-typescript.yml`
+  unchanged: one CI job, one required check. No per-tool CI matrix
+  (2026-11-28, TKFW-98).
 
 ## Current status
 
 TKFW-95: repo bootstrapped to org standards (licensing, templates, `main`
-ruleset without a required check). TKFW-96: proposed tooling and stack in
-the README. No tools yet.
+ruleset). TKFW-96: proposed tooling and stack in the README. TKFW-98: npm
+workspace, `@hearth/discord-common` (request signature verification), org
+CI, and the required check on `main`. No tools yet.
 
-All planned work sits under epic TKFW-97 as skeleton tickets labelled
-`needs-spec` (TKFW-98..109; the README lists them). Each gets a full spec
-from the user before work starts — don't build from a ticket that still has
-`needs-spec`. Groundwork first: TKFW-98 (workspace + CI), TKFW-99 (dev app +
-hosting), TKFW-100 (per-tool releases).
+All planned work sits under epic TKFW-97 (TKFW-98..109; the README lists
+them). Tickets still labelled `needs-spec` get a full spec from the user
+before work starts — don't build from one. Groundwork next: TKFW-99 (dev
+app + Workers hosting), TKFW-100 (per-tool releases).
