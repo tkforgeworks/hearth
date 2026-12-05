@@ -26,7 +26,7 @@ gets a full spec before any work starts. "Type" refers to the
 
 | Tool | What it does | Type | Ticket |
 |---|---|---|---|
-| Release announcer | Posts a product's generated release notes to a `#releases` channel when its release workflow publishes. Likely an org reusable workflow in `tkforgeworks/.github` that any repo's release can call. | Webhook | [TKFW-101](https://tkforgeworks.atlassian.net/browse/TKFW-101) |
+| Release announcer | Posts each published release, stable or RC, with its generated release notes to the product's own Discord channel. Lives outside hearth, as the org reusable workflow [`announce-release.yml`](https://github.com/tkforgeworks/.github/blob/main/.github/workflows/announce-release.yml) in `tkforgeworks/.github`, which a repo's release workflow calls after it publishes. Onboarding a product: [Release announcements (Discord)](https://github.com/tkforgeworks/.github#release-announcements-discord). | Webhook | [TKFW-101](https://tkforgeworks.atlassian.net/browse/TKFW-101) |
 | Jira bridge | `/ticket TKFW-95` shows a status card. A right-click "Create TKFW ticket" on a message files it with the `discord` label. Optional feed of status changes. | Slash-command bot | [TKFW-102](https://tkforgeworks.atlassian.net/browse/TKFW-102) |
 | Digest poster | Posts the weekly and midweek forge-digest summaries to a channel as well as email. | Webhook | [TKFW-105](https://tkforgeworks.atlassian.net/browse/TKFW-105) |
 
