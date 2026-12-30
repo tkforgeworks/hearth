@@ -1,0 +1,53 @@
+// hearth discord-mcp (TKFW-99 skeleton; the real tools come with TKFW-124).
+// One Worker per environment: `--env dev` and `--env production`. The
+// top level is only for local `wrangler dev` (see docs/workers.md).
+// Nothing here is secret: the bot token is a Worker secret set with
+// `op read ... | wrangler secret put DISCORD_BOT_TOKEN --env <env>`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "hearth-discord-mcp-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "PUBLIC_HOSTNAME": "localhost",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "DISCORD_APPLICATION_ID": "",
+    "DISCORD_GUILD_ID": ""
+  },
+  "env": {
+    "dev": {
+      "name": "hearth-discord-mcp-dev",
+      "routes": [{ "pattern": "discord-mcp-dev.tkforgeworks.com", "custom_domain": true }],
+      "vars": {
+        "PUBLIC_HOSTNAME": "discord-mcp-dev.tkforgeworks.com",
+        "ACCESS_TEAM_DOMAIN": "tkforgeworks.cloudflareaccess.com",
+        // Set once the Access app for this hostname exists (TKFW-99).
+        // Empty means every request is refused.
+        "ACCESS_AUD": "",
+        // TKFW-99 gate G1: the Hearth Admin (dev) Application ID.
+        "DISCORD_APPLICATION_ID": "",
+        // TKFW-99 gate G2: the Hearth Test server ID.
+        "DISCORD_GUILD_ID": ""
+      }
+    },
+    "production": {
+      "name": "hearth-discord-mcp",
+      "routes": [{ "pattern": "discord-mcp.tkforgeworks.com", "custom_domain": true }],
+      "vars": {
+        "PUBLIC_HOSTNAME": "discord-mcp.tkforgeworks.com",
+        "ACCESS_TEAM_DOMAIN": "tkforgeworks.cloudflareaccess.com",
+        // Set once the production Access app exists (TKFW-124).
+        "ACCESS_AUD": "",
+        // TKFW-99 gate G1: the Hearth Admin Application ID.
+        "DISCORD_APPLICATION_ID": "",
+        // The production server ID, set in TKFW-124 when the bot is invited.
+        "DISCORD_GUILD_ID": ""
+      }
+    }
+  }
+}

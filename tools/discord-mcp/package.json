@@ -1,0 +1,20 @@
+{
+  "name": "@hearth/discord-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Remote MCP server for managing the TK ForgeWorks Discord server",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "wrangler deploy --dry-run --env dev --outdir dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.39.0",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  }
+}
