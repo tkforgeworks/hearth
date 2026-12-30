@@ -1,0 +1,104 @@
+# Deploys hearth's Cloudflare Workers through the org reusable workflow
+# deploy-worker.yml (TKFW-99). A Worker tool is a folder under tools/ with a
+# wrangler.jsonc and `dev` and `production` wrangler environments.
+#
+# - Merge to main: every changed Worker tool deploys to dev. A change to
+#   shared code (packages/, root package files, tsconfig.base.json) deploys
+#   every Worker tool.
+# - Production: manual only (Actions -> Deploy -> Run workflow), and the
+#   `production` GitHub environment waits for approval. Release-driven
+#   deploys come with TKFW-100.
+#
+# Secrets live on the GitHub environments, not the repo: CLOUDFLARE_API_TOKEN
+# (secret) and CLOUDFLARE_ACCOUNT_ID (variable). Discord tokens are Worker
+# secrets and never reach CI. Not a required check on main.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tool:
+        description: 'Tool folder under tools/, e.g. discord-mcp'
+        required: true
+        type: string
+      environment:
+        description: 'Where to deploy'
+        required: true
+        type: choice
+        options: [production, dev]
+        default: production
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tools: ${{ steps.plan.outputs.tools }}
+      environment: ${{ steps.plan.outputs.environment }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Pick the tools to deploy
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TOOL: ${{ inputs.tool }}
+          INPUT_ENVIRONMENT: ${{ inputs.environment }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Worker tools: folders under tools/ with a wrangler config.
+          mapfile -t workers < <(find tools -mindepth 2 -maxdepth 2 -name wrangler.jsonc -printf '%h\n' | xargs -rn1 basename | sort)
+
+          if [ "$EVENT" = workflow_dispatch ]; then
+            if ! grep -qxF -- "$INPUT_TOOL" <<<"$(printf '%s\n' "${workers[@]}")"; then
+              echo "::error::'$INPUT_TOOL' is not a Worker tool. Worker tools: ${workers[*]:-none}"
+              exit 1
+            fi
+            selected=("$INPUT_TOOL")
+            environment="$INPUT_ENVIRONMENT"
+          else
+            environment=dev
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              echo "No usable previous commit; deploying every Worker tool."
+              selected=("${workers[@]}")
+            else
+              changed=$(git diff --name-only "$BEFORE" "$AFTER")
+              if grep -qE '^(packages/|package\.json$|package-lock\.json$|tsconfig\.base\.json$)' <<<"$changed"; then
+                echo "Shared code changed; deploying every Worker tool."
+                selected=("${workers[@]}")
+              else
+                selected=()
+                for tool in "${workers[@]}"; do
+                  if grep -q "^tools/$tool/" <<<"$changed"; then selected+=("$tool"); fi
+                done
+              fi
+            fi
+          fi
+
+          tools=$(printf '%s\n' "${selected[@]}" | jq -Rsc 'split("\n") | map(select(length > 0))')
+          echo "Deploying to $environment: $tools"
+          {
+            echo "tools=$tools"
+            echo "environment=$environment"
+          } >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.tools != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: ${{ fromJSON(needs.plan.outputs.tools) }}
+    uses: tkforgeworks/.github/.github/workflows/deploy-worker.yml@main
+    with:
+      tool-path: tools/${{ matrix.tool }}
+      environment: ${{ needs.plan.outputs.environment }}
+    secrets: inherit

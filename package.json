@@ -18,11 +18,14 @@
     "build": "npm run build --workspaces --if-present"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

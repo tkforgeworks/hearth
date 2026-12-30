@@ -38,6 +38,12 @@ gets a full spec before any work starts. "Type" refers to the
 | Beta tester hub | A tester role people opt into, and an announcement when a release candidate reaches the Play internal track. | Slash-command bot + webhook | [TKFW-104](https://tkforgeworks.atlassian.net/browse/TKFW-104) |
 | Docs and FAQ lookup | `/docs <query>` searches the product READMEs and docs. Could later answer questions with Claude. | Slash-command bot | [TKFW-106](https://tkforgeworks.atlassian.net/browse/TKFW-106) |
 
+### Server management
+
+| Tool | What it does | Type | Ticket |
+|---|---|---|---|
+| Discord MCP | Lets Claude read and edit the TK ForgeWorks server from chat (roles, channels, permissions, onboarding, AutoMod, webhooks, members) as a custom connector. A declarative setup file for rebuilding the server is planned, deferred until it's called for. Skeleton in `tools/discord-mcp`. | Remote MCP server | [TKFW-124](https://tkforgeworks.atlassian.net/browse/TKFW-124) |
+
 ### Groundwork
 
 Needed before the first code tool ships:
@@ -75,7 +81,8 @@ TypeScript throughout, so every tool shares one toolchain and the org
 |---|---|---|
 | Webhook | One-way notifications | A GitHub Actions step or the sending service. No bot account. |
 | Slash-command bot | Slash commands, buttons and forms. Discord sends each one to the bot as an HTTP request. | Cloudflare Workers, following Discord's [Cloudflare sample app](https://github.com/discord/cloudflare-sample-app). No server to run. |
-| Always-connected bot | Reacting to messages and server events as they happen | A long-running Node process using [discord.js](https://discord.js.org/), such as a homelab container |
+| Remote MCP server | Letting Claude read and manage the Discord server from chat | Cloudflare Workers behind Cloudflare Access, added to Claude as a custom connector |
+| Always-connected bot | Reacting to messages and server events as they happen | A long-running Node process using [discord.js](https://discord.js.org/). None is built; one would run as a homelab container, which is also the fallback for Discord calls if Discord blocks the Workers IP pool. |
 
 Start every tool as a webhook or slash-command bot and move it to an
 always-connected bot only if it needs live events.
@@ -83,11 +90,18 @@ always-connected bot only if it needs live events.
 **Layout:** one folder per tool, `tools/<name>/`, each with its own
 `package.json` and version, so tools are released separately.
 
+**Hosting:** each Worker tool deploys as `hearth-<tool>-dev` and
+`hearth-<tool>` on `<tool>-dev.tkforgeworks.com` and `<tool>.tkforgeworks.com`,
+behind Cloudflare Access. A merge to `main` deploys changed tools to dev;
+production deploys are manual and wait for approval. Secrets live in
+1Password; bot tokens are Worker secrets and never pass through CI. Full
+runbook: [`docs/workers.md`](docs/workers.md).
+
 **Testing:**
 
-- A separate dev Discord application (its own token) and a private test
-  server. Register commands to the test server only, so they update
-  immediately.
+- A separate dev Discord application, Hearth Admin (dev), with its own
+  token, in a private test server, Hearth Test. Register commands to the
+  test server only, so they update immediately.
 - Keep logic in plain functions with unit tests (Vitest); command handlers
   only pass Discord data in and out.
 - Workers: run locally with `wrangler dev` and test with Cloudflare's Vitest

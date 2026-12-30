@@ -2,3 +2,8 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+# Wrangler: local state, and rendered local secrets (from .dev.vars.op.tpl)
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.op.tpl
